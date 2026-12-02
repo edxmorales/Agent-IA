@@ -195,6 +195,21 @@ function confirmTask(f, id, manual) {
   say(1, `${f} ${id}: marcada [x] tras la confirmación manual.`);
 }
 
+// Solo lo ejecuta el comando /reabrir, que el modelo no puede invocar. Vuelve a abrir una tarea marcada [x]
+// (por ejemplo, una que quedó marcada sin código). No borra nada más, y no se puede si su carril está abierto.
+function reopenTask(f, id) {
+  if (!NAME.test(f || '') || !/^T\d+$/i.test(id || '')) { say(1, 'Uso: reopen <feature> <T#>'); return; }
+  if (active().some(k => featOf(k) === f && new RegExp(`^- \\[ \\] ${id}:`, 'i').test(field(k, 'task') || ''))) { say(1, `${f} ${id}: tiene un carril abierto. Suéltalo con /reset-tarea ${f}/${id.toLowerCase()} primero.`); return; }
+  const tf = specPath(f, L.file.tasks);
+  const rows = read(tf).split('\n');
+  const i = rows.findIndex(l => new RegExp(`^- \\[[xX]\\] ${id}:`, 'i').test(l.replace(/\r$/, '')));
+  if (i < 0) { say(1, `${f}: ${id} no está marcada [x] en tareas.md.`); return; }
+  rows[i] = rows[i].replace(/^- \[[xX]\]/, '- [ ]');
+  fs.writeFileSync(`${tf}.tmp`, rows.join('\n'));
+  fs.renameSync(`${tf}.tmp`, tf);
+  say(1, `${f} ${id}: vuelve a estar abierta. Ejecuta /implementar ${f} para hacerla.`);
+}
+
 // Solo lo ejecuta el comando /cerrar, que el modelo no puede invocar. Pruebas automáticas (TEST_CMD, si hay),
 // pruebas manuales y despliegue deben confirmarse con «si». Escribe cerrada.md solo si todo cuadra.
 function close(f, automaticas, manuales, despliegue) {
@@ -663,6 +678,7 @@ function main() {
   if (cmd === 'validate') return validate(arg || '');
   if (cmd === 'close') return close(arg || '', process.argv[4], process.argv[5], process.argv[6]);
   if (cmd === 'confirm') return confirmTask(arg || '', process.argv[4], process.argv[5]);
+  if (cmd === 'reopen') return reopenTask(arg || '', process.argv[4]);
   const run = { pre, bash: shellGuard, handback, post, 'subagent-stop': subagentStop, stop, prompt, expand, verify };
   if (!run[cmd]) { say(2, L.msg.usage); process.exit(1); }
   return run[cmd]();
