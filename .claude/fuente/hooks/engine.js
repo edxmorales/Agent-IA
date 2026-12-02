@@ -579,8 +579,25 @@ function approve(x) {   // Only reachable from the approve command, which the mo
   for (const doc of docNames) {
     if (!exists(specPath(x, doc))) { say(1, t('docMissing', { path: specPath(x, doc) })); return; }
   }
+  // Each task's Componente must be a component of the approved architecture with a code agent. Checked here,
+  // so the mistake shows up at approval, not when the task is opened.
+  const sinAgente = taskComponentsProblem(x);
+  if (sinAgente.length) { say(1, t('componentsMissing', { feature: x, components: sinAgente.join(', ') })); return; }
   fs.writeFileSync(specPath(x, L.file.approved), `date: ${when}\n${key(L.file.requirements)}: ${shaDoc(x, L.file.requirements)}\n${key(L.file.design)}: ${shaDoc(x, L.file.design)}\n${key(L.file.tasks)}: ${shaTasks(x)}\n`);
   say(1, t('featureApproved', { feature: x }));
+}
+
+// Componentes (por nombre) de las tareas de la feature que no tienen un agente de código en la arquitectura.
+function taskComponentsProblem(f) {
+  const arch = lines(nocr(archPath())).map(l => /^- ([^|]+?)\s*\|\s*Ruta:\s*[^|]+?\s*\|\s*Agente:\s*([^|\s]+)/i.exec(l)).filter(Boolean);
+  const sinAgente = [];
+  for (const l of lines(nocr(specPath(f, L.file.tasks)))) {
+    if (!/^- \[[ xX]\]/.test(l)) continue;
+    const comp = ((/Componente:\s*([^|]+)/.exec(l) || [])[1] || '').trim();
+    const ok = arch.some(m => m[1].trim().toLowerCase() === comp.toLowerCase() && isWorker(m[2]));
+    if (!ok) sinAgente.push(comp || '(sin Componente)');
+  }
+  return [...new Set(sinAgente)];
 }
 
 function change(x) {   // Only reachable from the change command, which the model can't invoke

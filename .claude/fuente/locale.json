@@ -109,6 +109,7 @@
     "bRounds": "{max} rondas de CAMBIOS sin aprobar ({lane}). Lee el motivo en {log}; si el criterio está mal, {change} {feature}; si el código, corrígelo y luego {reset}.",
     "bStop": "la sesión terminó con la tarea abierta. Sigue con {implement} {feature} o suéltala con {reset}.",
     "bRunning": "en curso (ronda {rounds} de {max}). Sigue con {implement} {feature}.",
+    "componentsMissing": "No aprobada: en '{feature}' hay tareas cuyo componente no existe en la arquitectura aprobada con un agente de código: {components}. Corrige el nombre en tareas.md (debe ser el de la arquitectura) o añade el componente a la arquitectura y apruébala.",
     "usage": "uso: engine.js pre|bash|handback|post|subagent-stop|stop|prompt|expand|approve <x>|change <x>|reset [feature]|status [feature]|verify",
 
     "stArch": "Arquitectura: {state}",
