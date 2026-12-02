@@ -410,10 +410,24 @@ function pre() {
   if (!lines(read(touchOf(lane))).includes(rel)) fs.appendFileSync(touchOf(lane), `${rel}\n`);
 }
 
+// Written by the UserPromptSubmit hook when the user types one of the user-only commands. Expires after 10 min.
+const USER_CMD = { reabrir: 'reopen', confirmar: 'confirm', cerrar: 'close', 'reset-tarea': 'reset' };
+const userCmdFile = () => `${S}/user-command`;
+function userCommandOpen(step) {
+  try {
+    const d = JSON.parse(fs.readFileSync(userCmdFile(), 'utf8'));
+    return d.step === step && Date.now() - d.at < 10 * 60 * 1000;
+  } catch { return false; }
+}
+
 function shellGuard() {   // PreToolUse on Bash, PowerShell and Monitor
   const cmd = (stdinJson().tool_input || {}).command || '';
   // Read-only engine commands (verify, status) only read state: one command, no redirections or chaining.
   if (/^\s*node\s+\.claude[\\/]hooks[\\/]engine\.js\s+(verify|status)(\s+[a-z0-9-]+)?\s*$/i.test(cmd)) return;
+  // The user-only commands (/reabrir, /confirmar, /cerrar, /reset-tarea) run their engine step through Bash. Allowed
+  // only when the user's own prompt started that command, a few minutes ago, and the step is that same one.
+  const userStep = (/^\s*node\s+\.claude[\\/]hooks[\\/]engine\.js\s+(reopen|confirm|close|reset)(\s+[^;&|<>\n]+)?\s*$/i.exec(cmd) || [])[1];
+  if (userStep && userCommandOpen(userStep)) return;
   const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const names = [L.file.approved, L.file.archApproved, L.file.env, 'locale.json'].map(esc).join('|');
   // ponytail: a speed bump against shell writes to protected files, not a sandbox. For a hard
@@ -543,6 +557,8 @@ function prompt() {   // UserPromptSubmit: the stop gate applies only while the 
   if (/^<(agent-message|task-notification)\b/.test(p)) return;   // a background subagent reporting, not the user
   if (p.startsWith(`/${L.cmd.implement}`) || p.includes('HARNESS-IMPLEMENT')) fs.writeFileSync(I, '');   // raw or expanded command text
   else rm(I);
+  const typed = /^\/(reabrir|confirmar|cerrar|reset-tarea)\b/.exec(p);   // only the user types these; the model can't submit a prompt
+  if (typed) fs.writeFileSync(userCmdFile(), JSON.stringify({ step: USER_CMD[typed[1]], at: Date.now() }));
   noteAll('prompt');   // a new user turn breaks each lane's stop-block streak
 }
 
