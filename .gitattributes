@@ -1,0 +1,5 @@
+# Stable line endings on every OS; the harness also ignores them in specs.
+*.js   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.env  text eol=lf
