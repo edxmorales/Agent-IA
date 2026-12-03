@@ -95,5 +95,9 @@ if ($nuevo -ne $texto) {
   Write-Host '   ya estaba bien o no se encontro: revisar a mano'
 }
 
+Write-Host '4b. Permisos del harness en settings.json (sin confirmar cada escritura de specs y estado)'
+node (Join-Path $C 'scripts\permisos.js') $settings
+if ($LASTEXITCODE -ne 0) { throw 'No pude añadir los permisos a settings.json. Revisa que el archivo sea JSON válido.' }
+
 Write-Host '5. Verificacion'
 node (Join-Path $C 'hooks\engine.js') verify

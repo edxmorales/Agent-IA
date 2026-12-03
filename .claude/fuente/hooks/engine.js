@@ -226,6 +226,7 @@ function close(f, automaticas, manuales, despliegue) {
   if (manuales !== 'si') { say(1, t('closeManual', { feature: f })); return; }
   if (despliegue !== 'si') { say(1, t('closeDeploy', { feature: f })); return; }
   fs.writeFileSync(`${SPECS}/${f}/cerrada.md`, `# Cerrada: ${f}\n\nFecha: ${new Date().toISOString()}\nPruebas automaticas: ${cmd ? `${cmd} (pasan)` : 'sin TEST_CMD'}\nPruebas manuales: confirmadas\nDespliegue: confirmado\n`);
+  aprender('cerrada', { feature: f });
   say(1, t('closed', { feature: f, path: `${SPECS}/${f}/cerrada.md` }));
 }
 
@@ -423,7 +424,7 @@ function userCommandOpen(step) {
 function shellGuard() {   // PreToolUse on Bash, PowerShell and Monitor
   const cmd = (stdinJson().tool_input || {}).command || '';
   // Read-only engine commands (verify, status) only read state: one command, no redirections or chaining.
-  if (/^\s*node\s+\.claude[\\/]hooks[\\/]engine\.js\s+(verify|status)(\s+[a-z0-9-]+)?\s*$/i.test(cmd)) return;
+  if (/^\s*node\s+\.claude[\\/]hooks[\\/]engine\.js\s+(verify|status|lecciones)(\s+[a-z0-9-]+)?\s*$/i.test(cmd)) return;
   // The user-only commands (/reabrir, /confirmar, /cerrar, /reset-tarea) run their engine step through Bash. Allowed
   // only when the user's own prompt started that command, a few minutes ago, and the step is that same one.
   const userStep = (/^\s*node\s+\.claude[\\/]hooks[\\/]engine\.js\s+(reopen|confirm|close|reset)(\s+[^;&|<>\n]+)?\s*$/i.exec(cmd) || [])[1];
@@ -465,15 +466,16 @@ function checkOff(k) {
 // The reviewer's verdict. Refusals are limited so a confused reviewer can't trap the session.
 // Both languages' words count, because the language setting can make the reviewer translate its first word.
 function judge(k, message) {
-  const refuse = msg => { note(k, 'reviewer-block'); if (count(k, 'reviewer-block') <= HELPER_BLOCKS) die(msg); };
+  const refuse = msg => { note(k, 'reviewer-block'); aprender('rechazo-revisor', { task: k }); if (count(k, 'reviewer-block') <= HELPER_BLOCKS) die(msg); };
   const first = (message || '').split('\n').find(l => l.trim()) || '';
   // Case and accents don't matter: «Aprobada», «APROBADA.» and «aprobádo» all count.
   const verdict = first.trim().split(/\s+/)[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
-  if (verdict === 'CHANGES' || verdict === 'CAMBIOS') { note(k, 'review-changes'); return; }
+  if (verdict === 'CHANGES' || verdict === 'CAMBIOS') { note(k, 'review-changes'); aprender('cambios', { task: k, ronda: count(k, 'review-changes') }); return; }
   if (verdict !== 'APPROVED' && verdict !== 'APROBADA' && verdict !== 'APROBADO') return refuse(t('verdictWord'));
   if (!touchedAny(k)) return refuse(t('nothingToApprove'));
   const failure = porTarea() ? tests() : null;   // PRUEBAS=fin: las pruebas corren en /validar
   if (failure !== null) return refuse(t('testsFail', { failure }));
+  aprender('aprobada', { task: k, rondas: count(k, 'review-changes') });
   note(k, 'review-approved');
   checkOff(k);
 }
@@ -529,13 +531,39 @@ function subagentStop() {
   judge(k, message);
 }
 
+// Sin carriles abiertos, pero con tareas listas en la feature pedida: el turno no termina y la cola sigue sola.
+// Una tarea con registro en su carril (soltada o reiniciada) no se relanza: eso lo decide el usuario con /reset-tarea.
+// Si pasan STOP_BLOCKS paradas sin que se apruebe ninguna tarea, se suelta y el usuario decide.
+function autoAvance(data) {
+  if ((data.background_tasks || []).length) return;
+  const f = read(I).trim();
+  if (!f || !NAME.test(f) || !approved(f)) return;
+  const filas = lines(nocr(specPath(f, L.file.tasks)));
+  const listas = [];
+  for (const l of filas) {
+    const m = /^- \[ \] (T\d+):/.exec(l);
+    if (!m || depsPending(f, l).length || exists(`${S}/${f}/${m[1].toLowerCase()}`)) continue;
+    listas.push(m[1]);
+  }
+  if (!listas.length) return;
+  const hechas = filas.filter(l => /^- \[[xX]\]/.test(l)).length;
+  const cuenta = `${S}/auto-avance`;
+  let previo = {};
+  try { previo = JSON.parse(read(cuenta)) || {}; } catch { previo = {}; }
+  const bloqueos = previo.hechas === hechas ? (previo.bloqueos || 0) : 0;
+  if (bloqueos >= STOP_BLOCKS) return;
+  fs.mkdirSync(S, { recursive: true });
+  fs.writeFileSync(cuenta, JSON.stringify({ hechas, bloqueos: bloqueos + 1 }));
+  die(t('autoAdvance', { feature: f, tasks: listas.join(', ') }));
+}
+
 // While the implement command runs, the orchestrator can't end its turn with a task open. Each open
 // lane is checked on its own: one that hits a limit stops blocking; the others keep the session in.
 function stop() {
   const data = stdinJson();
   if (!exists(I)) return;
   const act = active();
-  if (!act.length) return;
+  if (!act.length) return autoAvance(data);
   if ((data.background_tasks || []).length) return;   // a subagent is still working; its report wakes the session
   const blocking = [], released = [];
   for (const k of act) {
@@ -543,7 +571,7 @@ function stop() {
     if (count(k, 'checkoff-failed') > 0) { released.push(t('checkoffFailed', { task })); continue; }
     if (count(k, 'worker-block') > HELPER_BLOCKS && (!docsOk(k) || !touchedAny(k))) { released.push(t('workerStuck', { task })); continue; }
     const rounds = count(k, 'review-changes');
-    if (rounds >= ROUNDS) { released.push(t('roundsOut', { task })); continue; }
+    if (rounds >= ROUNDS) { aprender('suelta', { task: k, motivo: 'rondas' }); released.push(t('roundsOut', { task })); continue; }
     if (streak(k) >= STOP_BLOCKS) { released.push(t('stopReleased', { task })); continue; }
     note(k, 'stop-block');
     blocking.push(t('taskStillOpen', { task, rounds }));
@@ -555,14 +583,17 @@ function stop() {
 function prompt() {   // UserPromptSubmit: the stop gate applies only while the implement command is the latest prompt
   const p = (stdinJson().prompt || '').trimStart();
   if (/^<(agent-message|task-notification)\b/.test(p)) return;   // a background subagent reporting, not the user
-  if (p.startsWith(`/${L.cmd.implement}`) || p.includes('HARNESS-IMPLEMENT')) fs.writeFileSync(I, '');   // raw or expanded command text
+  // The implement command remembers its feature (`/implementar <feature>`) so the stop gate can keep the queue going.
+  const pedido = new RegExp(`^/${L.cmd.implement}\\s+([a-z0-9-]+)`, 'i').exec(p);
+  if (pedido || p.startsWith(`/${L.cmd.implement}`) || p.includes('HARNESS-IMPLEMENT')) fs.writeFileSync(I, pedido ? pedido[1] : '');   // raw or expanded command text
   else rm(I);
+  if (pedido) rm(`${S}/auto-avance`);   // a new implement request starts the no-progress count again
   const typed = /^\/(reabrir|confirmar|cerrar|reset-tarea)\b/.exec(p);   // only the user types these; the model can't submit a prompt
   if (typed) fs.writeFileSync(userCmdFile(), JSON.stringify({ step: USER_CMD[typed[1]], at: Date.now() }));
   noteAll('prompt');   // a new user turn breaks each lane's stop-block streak
 }
 
-function expand() { fs.readFileSync(0); fs.writeFileSync(I, ''); }   // UserPromptExpansion, matcher: implement
+function expand() { fs.readFileSync(0); if (!exists(I)) fs.writeFileSync(I, ''); }   // keeps the feature that prompt() saved   // UserPromptExpansion, matcher: implement
 
 function approve(x) {   // Only reachable from the approve command, which the model can't invoke
   const when = new Date().toISOString();
@@ -582,7 +613,7 @@ function approve(x) {   // Only reachable from the approve command, which the mo
   // Each task's Componente must be a component of the approved architecture with a code agent. Checked here,
   // so the mistake shows up at approval, not when the task is opened.
   const sinAgente = taskComponentsProblem(x);
-  if (sinAgente.length) { say(1, t('componentsMissing', { feature: x, components: sinAgente.join(', ') })); return; }
+  if (sinAgente.length) { aprender('aprobacion-rechazada', { feature: x, motivo: 'componente' }); say(1, t('componentsMissing', { feature: x, components: sinAgente.join(', ') })); return; }
   fs.writeFileSync(specPath(x, L.file.approved), `date: ${when}\n${key(L.file.requirements)}: ${shaDoc(x, L.file.requirements)}\n${key(L.file.design)}: ${shaDoc(x, L.file.design)}\n${key(L.file.tasks)}: ${shaTasks(x)}\n`);
   say(1, t('featureApproved', { feature: x }));
 }
@@ -592,7 +623,7 @@ function taskComponentsProblem(f) {
   const arch = lines(nocr(archPath())).map(l => /^- ([^|]+?)\s*\|\s*Ruta:\s*[^|]+?\s*\|\s*Agente:\s*([^|\s]+)/i.exec(l)).filter(Boolean);
   const sinAgente = [];
   for (const l of lines(nocr(specPath(f, L.file.tasks)))) {
-    if (!/^- \[[ xX]\]/.test(l)) continue;
+    if (!/^- \[[ xX]\] T\d+:/.test(l)) continue;   // solo las tareas (T1:, T2:…); la línea de estado de la plantilla no cuenta
     const comp = ((/Componente:\s*([^|]+)/.exec(l) || [])[1] || '').trim();
     const ok = arch.some(m => m[1].trim().toLowerCase() === comp.toLowerCase() && isWorker(m[2]));
     if (!ok) sinAgente.push(comp || '(sin Componente)');
@@ -625,6 +656,33 @@ function reset(arg) {
     rm(taskOf(k));
     rm(touchOf(k));
   }
+}
+
+// Registro de aprendizaje: cada resultado relevante (aprobación, cambios, rechazos, sueltas, cierres) queda en
+// una línea JSON. No cambia ningún comportamiento; solo alimenta `lecciones`.
+function aprender(evento, datos = {}) {
+  try {
+    fs.mkdirSync(S, { recursive: true });
+    fs.appendFileSync(`${S}/aprendizaje.jsonl`, JSON.stringify({ at: new Date().toISOString(), evento, ...datos }) + '\n');
+  } catch { /* aprender nunca debe bloquear el flujo */ }
+}
+// Resume el registro y sugiere mejoras. Solo lee; las sugerencias las aplica el usuario.
+function lecciones() {
+  const f = `${S}/aprendizaje.jsonl`;
+  if (!exists(f)) { say(1, 'Sin datos todavía: el registro se llena con el uso.'); return; }
+  const ev = lines(read(f)).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  const n = name => ev.filter(e => e.evento === name).length;
+  const aprob = ev.filter(e => e.evento === 'aprobada');
+  const media = aprob.length ? aprob.reduce((s, e) => s + (e.rondas || 0), 0) / aprob.length : 0;
+  say(1, `Eventos registrados: ${ev.length}. Tareas aprobadas: ${aprob.length}, con ${media.toFixed(1)} rondas de CAMBIOS en promedio.`);
+  say(1, `Rondas de CAMBIOS: ${n('cambios')}. Tareas soltadas: ${n('suelta')}. Aprobaciones rechazadas: ${n('aprobacion-rechazada')}. Veredictos del revisor no válidos: ${n('rechazo-revisor')}. Features cerradas: ${n('cerrada')}.`);
+  // Solo los rechazos de los últimos 7 días: el historial viejo no debe repetir una sugerencia ya resuelta.
+  const semana = Date.now() - 7 * 864e5;
+  const rechazosRecientes = ev.filter(e => e.evento === 'aprobacion-rechazada' && Date.parse(e.at) >= semana).length;
+  if (rechazosRecientes >= 2) say(1, 'Sugerencia: /aprobar se rechazó varias veces esta semana. Compara el Componente de cada tarea con los nombres de arquitectura.md. Si los nombres coinciden, revisa que el motor esté actualizado con /actualizar.');
+  if (media >= 2) say(1, 'Sugerencia: las tareas necesitan varias rondas. Divídelas en tareas más pequeñas, con un solo criterio cada una.');
+  if (n('rechazo-revisor') >= 2) say(1, 'Sugerencia: el revisor no está respondiendo con APROBADA o CAMBIOS en la primera palabra. Revisa su prompt.');
+  if (n('suelta') >= 2) say(1, 'Sugerencia: varias tareas se sueltan. Revisa /progreso para ver el motivo más repetido.');
 }
 
 function status(only) {   // Real hash results for the status and summary commands, which have no shell
@@ -712,6 +770,7 @@ function main() {
   if (cmd === 'close') return close(arg || '', process.argv[4], process.argv[5], process.argv[6]);
   if (cmd === 'confirm') return confirmTask(arg || '', process.argv[4], process.argv[5]);
   if (cmd === 'reopen') return reopenTask(arg || '', process.argv[4]);
+  if (cmd === 'lecciones') return lecciones();
   const run = { pre, bash: shellGuard, handback, post, 'subagent-stop': subagentStop, stop, prompt, expand, verify };
   if (!run[cmd]) { say(2, L.msg.usage); process.exit(1); }
   return run[cmd]();

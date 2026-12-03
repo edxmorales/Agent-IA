@@ -75,6 +75,7 @@
     "roundsOut": "Agent-IA: 3 rondas con el revisor sin aprobación en: {task}. Revisa specs o código con Claude y luego {reset} <feature>.",
     "stopReleased": "Agent-IA: terminó con la tarea abierta: {task}. Ejecuta {implement} para seguir o {reset} <feature> para soltarla.",
     "taskStillOpen": "Agent-IA: la tarea sigue abierta: {task} (ronda {rounds} de 3). Sigue: el worker implementa, el revisor revisa, hasta APROBADA con pruebas en verde. Si necesitas al usuario, pregúntale con AskUserQuestion.",
+    "autoAdvance": "Agent-IA: quedan tareas listas en {feature}: {tasks}. Sigue con la cola (paso 2 de /implementar) sin volver a pedir el comando al usuario. Si una se bloquea, avísale.",
     "archMissing": "No aprobada: falta {path}. Ejecuta {analyze} primero.",
     "archApproved": "Arquitectura aprobada y bloqueada. Cambiarla exige {change} {arch} y volver a aprobar.",
     "badName": "No aprobada: uso {approve} <feature> (minúsculas, dígitos y guiones) o {approve} {arch}.",
