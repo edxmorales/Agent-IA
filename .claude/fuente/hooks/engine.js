@@ -545,15 +545,25 @@ function autoAvance(data) {
     if (!m || depsPending(f, l).length || exists(`${S}/${f}/${m[1].toLowerCase()}`)) continue;
     listas.push(m[1]);
   }
-  if (!listas.length) return;
   const hechas = filas.filter(l => /^- \[[xX]\]/.test(l)).length;
+  if (!listas.length) {
+    // Sin nada más que hacer: si todo está [x] y la feature aún no tiene cerrada.md, se propone /cerrar (sin bloquear).
+    if (!/^- \[ \] T\d+:/m.test(filas.join('\n')) && hechas && !exists(`${SPECS}/${f}/cerrada.md`)) warn(t('closeReady', { feature: f }));
+    return;
+  }
   const cuenta = `${S}/auto-avance`;
   let previo = {};
   try { previo = JSON.parse(read(cuenta)) || {}; } catch { previo = {}; }
   const bloqueos = previo.hechas === hechas ? (previo.bloqueos || 0) : 0;
-  if (bloqueos >= STOP_BLOCKS) return;
+  if (bloqueos > STOP_BLOCKS) return;
   fs.mkdirSync(S, { recursive: true });
+  if (bloqueos === STOP_BLOCKS) {   // se suelta una vez, y el registro lo cuenta una vez
+    aprender('avance-atascado', { feature: f });
+    fs.writeFileSync(cuenta, JSON.stringify({ hechas, bloqueos: bloqueos + 1 }));
+    return;
+  }
   fs.writeFileSync(cuenta, JSON.stringify({ hechas, bloqueos: bloqueos + 1 }));
+  aprender('avance-automatico', { feature: f, tareas: listas.length });
   die(t('autoAdvance', { feature: f, tasks: listas.join(', ') }));
 }
 
@@ -585,7 +595,7 @@ function prompt() {   // UserPromptSubmit: the stop gate applies only while the 
   if (/^<(agent-message|task-notification)\b/.test(p)) return;   // a background subagent reporting, not the user
   // The implement command remembers its feature (`/implementar <feature>`) so the stop gate can keep the queue going.
   const pedido = new RegExp(`^/${L.cmd.implement}\\s+([a-z0-9-]+)`, 'i').exec(p);
-  if (pedido || p.startsWith(`/${L.cmd.implement}`) || p.includes('HARNESS-IMPLEMENT')) fs.writeFileSync(I, pedido ? pedido[1] : '');   // raw or expanded command text
+  if (pedido || p.startsWith(`/${L.cmd.implement}`) || p.includes('HARNESS-IMPLEMENT')) fs.writeFileSync(I, pedido ? pedido[1].toLowerCase() : '');   // raw or expanded command text; features are lowercase
   else rm(I);
   if (pedido) rm(`${S}/auto-avance`);   // a new implement request starts the no-progress count again
   const typed = /^\/(reabrir|confirmar|cerrar|reset-tarea)\b/.exec(p);   // only the user types these; the model can't submit a prompt
@@ -593,7 +603,8 @@ function prompt() {   // UserPromptSubmit: the stop gate applies only while the 
   noteAll('prompt');   // a new user turn breaks each lane's stop-block streak
 }
 
-function expand() { fs.readFileSync(0); if (!exists(I)) fs.writeFileSync(I, ''); }   // keeps the feature that prompt() saved   // UserPromptExpansion, matcher: implement
+// UserPromptExpansion, matcher: implement. Keeps the feature that prompt() already saved.
+function expand() { fs.readFileSync(0); if (!exists(I)) fs.writeFileSync(I, ''); }
 
 function approve(x) {   // Only reachable from the approve command, which the model can't invoke
   const when = new Date().toISOString();
@@ -683,6 +694,8 @@ function lecciones() {
   if (media >= 2) say(1, 'Sugerencia: las tareas necesitan varias rondas. Divídelas en tareas más pequeñas, con un solo criterio cada una.');
   if (n('rechazo-revisor') >= 2) say(1, 'Sugerencia: el revisor no está respondiendo con APROBADA o CAMBIOS en la primera palabra. Revisa su prompt.');
   if (n('suelta') >= 2) say(1, 'Sugerencia: varias tareas se sueltan. Revisa /progreso para ver el motivo más repetido.');
+  say(1, `Cola: ${n('avance-automatico')} avances automáticos, ${n('avance-atascado')} colas soltadas por falta de progreso.`);
+  if (n('avance-atascado') >= 2) say(1, 'Sugerencia: la cola se atasca sin progreso. Revisa qué tarea se repite en /progreso antes de volver a lanzarla.');
 }
 
 function status(only) {   // Real hash results for the status and summary commands, which have no shell
