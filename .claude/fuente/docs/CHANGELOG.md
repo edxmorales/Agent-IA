@@ -1,5 +1,14 @@
 # Changelog de Agent-IA
 
+## 3.2.0
+**Aprendizaje y automatización**
+- El motor guarda en `state/aprendizaje.jsonl` cada resultado relevante: aprobaciones, rondas de CAMBIOS, veredictos no válidos, tareas soltadas, rechazos de componentes y features cerradas.
+- `/mejoras` (solo lectura) resume ese registro y sugiere ajustes. Los rechazos de componentes se cuentan solo de los últimos 7 días.
+- `/implementar` sigue la cola sola: si una tarea termina y quedan tareas listas en la feature pedida, el turno no se cierra y la siguiente arranca sin volver a escribir el comando. Una tarea soltada no se relanza sola; eso sigue siendo `/reset-tarea`. Tras 5 paradas sin que se apruebe nada, se suelta.
+- `/actualizar` añade a `settings.json` los permisos para escribir en `specs/` y `state/`, y para los comandos de solo lectura del motor (`status`, `verify`, `lecciones`). No incluye `/aprobar`, `/cambio`, `/confirmar`, `/cerrar` ni `/reabrir`.
+- `/aprobar` ya no confunde la línea de estado «Aprobado por el usuario» de las plantillas con una tarea. Solo cuentan las líneas con id (`T1:`, `T2:`…).
+- README del harness reescrito: incluye los comandos del usuario, `/progreso`, `/mejoras`, `/actualizar` y la sección de aprendizaje.
+
 ## 3.1.0
 **Cierre y seguimiento**
 - `/cerrar <feature>` (solo el usuario) cierra una feature cuando todas sus tareas están `[x]`, las pruebas automáticas pasan y confirmas las manuales y el despliegue. Escribe `cerrada.md`.

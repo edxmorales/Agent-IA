@@ -74,6 +74,17 @@ Solo aplica con `CONTEXT7=obligatorio`. El worker se suelta tras 3 intentos, la 
 | `/estado` | Fase de cada feature y cuántas tareas van marcadas. |
 | `/resumen` | Qué hizo el equipo, qué cambió frente a lo aprobado y qué falta. |
 | `/revisar login` | Revisa si el código cumple cada criterio. No cambia nada. |
+| `/progreso login` | Tareas abiertas, sus archivos, el motivo de cada bloqueo y el comando siguiente. Solo lectura. |
+| `/mejoras` | Lo que el registro aprendió de las ejecuciones y las sugerencias para ajustar. Solo lectura. |
+
+### Confirmar, cerrar y destrabar
+| Comando | Para qué sirve | Quién |
+|---|---|---|
+| `/confirmar login/t2` | Marca una prueba manual como hecha, si respondes «sí». | Solo tú |
+| `/cerrar login` | Cierra la feature cuando todas las tareas y pruebas manuales están confirmadas. | Solo tú |
+| `/reabrir login/t2` | Vuelve a abrir una tarea marcada `[x]` que no tenía trabajo real. | Solo tú |
+| `/avanzar login` | Revisa qué tareas están atascadas, las suelta si lo confirmas y sigue con `/implementar`. | Solo tú |
+| `/actualizar` | Copia la última versión del harness a este proyecto. No toca specs ni steering. | Tú |
 
 ### Errores e incidentes
 | Situación | Camino |
@@ -95,7 +106,7 @@ Las credenciales van en `.claude/db/.env`, que nunca se sube a git. Parte de `.c
 4. **Quien revisa el PR** comprueba que todas las tareas estén `[x]` y revisa el código en busca de sobreingeniería.
 
 ## Cambiar el motor
-- Hooks, agentes, comandos, settings, `comandos.env` y `.mcp.json` están bloqueados para todos los agentes. Edítalos **a mano**. Por ahora no hay una fuente de actualizaciones: los cambios al motor se aplican en cada proyecto por separado.
+- Hooks, agentes, comandos, settings, `comandos.env` y `.mcp.json` están bloqueados para todos los agentes. Edítalos **a mano** en la fuente de Agent-IA (`.claude/fuente/`). Después, en cada proyecto, ejecuta `/actualizar` para copiar la versión nueva.
 - Comprueba la instalación cuando quieras con `node .claude/hooks/engine.js verify`.
 
 ## Reglas del equipo

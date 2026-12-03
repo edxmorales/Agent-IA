@@ -41,7 +41,7 @@ El resto del equipo solo necesita Node y Claude Code, más el paso 2 después de
 | `verify` muestra `ERROR` | Lee la línea de abajo. Las líneas `aviso` no impiden trabajar. |
 
 ## 6. Cambios al motor
-Por ahora no hay una fuente de actualizaciones. Los cambios al motor se aplican a mano en cada proyecto, y después se corre `verify`.
+Ejecuta `/actualizar` en el proyecto. Copia el motor, los agentes, los comandos y la documentación desde la fuente de Agent-IA, comprueba cada archivo con hash y corre `verify`. Antes de copiar muestra qué cambiaría. No toca specs, steering ni el estado de las tareas.
 
 ## 7. Si algo no cuadra
 Reporta al líder técnico con la salida completa de `node .claude/hooks/engine.js verify`, el contenido de `.claude/VERSION` y el paso de esta guía donde te quedaste.

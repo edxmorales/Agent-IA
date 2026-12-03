@@ -15,9 +15,11 @@ Sigue el orden. Cada paso dice qué ejecutar, qué produce y cuándo pasar al si
 | 2 | `/spec-diseno <feature>` | `diseno.md` | Revisa. Luego `/clear`. |
 | 3 | `/spec-tareas <feature>` | `tareas.md` | Cada tarea tiene `Componente` y `Depende de`. Revisa. Luego `/clear`. |
 | 4 | `/aprobar <feature>` | `APROBADO.md` | Solo tú. Si falla, mira la tabla de abajo. |
-| 5 | `/implementar <feature>` | Código y tareas `[x]` | Las tareas van una a la vez, en orden. |
+| 5 | `/implementar <feature>` | Código y tareas `[x]` | Hasta dos tareas a la vez, en cola. Cuando una termina, la siguiente arranca sola. |
 | 6 | `/validar <feature>` (opcional) | `validacion.md` | Corre las pruebas una vez al final. Si prefieres probar a mano, no lo ejecutes. |
-| 7 | `/revisar <feature>` | Revisión | Antes de abrir el PR. |
+| 7 | `/confirmar <feature>/<tN>` | Tarea con prueba manual confirmada | Solo tú. Responde «sí» para cada prueba manual. |
+| 8 | `/revisar <feature>` | Revisión | Antes de abrir el PR. |
+| 9 | `/cerrar <feature>` | `cerrada.md` | Solo tú. Cuando todas las tareas y pruebas manuales están confirmadas. |
 
 **En qué se paraleliza:** dentro de una feature, hasta dos tareas que no dependen una de otra, no comparten carpeta de componente y no comparten archivos. Entre features, cada una tiene su propio carril. Cada tarea abierta tiene su carril, así que dos pueden correr a la vez.
 
@@ -33,6 +35,7 @@ Sigue el orden. Cada paso dice qué ejecutar, qué produce y cuándo pasar al si
 | "no hay tarea activa" | `/implementar <feature>`. |
 | "hay varias tareas abiertas" | `/reset-tarea <feature>` con la feature que quieres soltar. |
 | "3 rondas con el revisor sin aprobación" | Revisa la spec o el código con Claude y luego `/reset-tarea <feature>`. |
+| "tarea atascada" o `/progreso` muestra un bloqueo | `/avanzar <feature>`: revisa, suelta las atascadas si lo confirmas y sigue. |
 | El agente de un componente no coincide | Revisa `Agente:` en la arquitectura, no en la tarea. |
 
 ## Reglas
