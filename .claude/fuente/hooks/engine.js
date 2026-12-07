@@ -609,6 +609,7 @@ function autoAvance(data) {
 // lane is checked on its own: one that hits a limit stops blocking; the others keep the session in.
 function stop() {
   const data = stdinJson();
+  try { panel(true); } catch { /* el panel nunca bloquea el turno */ }
   if (!exists(I)) return;
   if (modoLigero()) return;   // sin bucle en modo ligero: el turno puede terminar
   const act = active();
@@ -778,7 +779,7 @@ function etapasDe(f) {
 
 // Panel visual de solo lectura: el ciclo de vida del proyecto y de cada feature, con la etapa que toca y el siguiente paso.
 // Solo muestra; los botones de Claude hacen las decisiones.
-function panel() {
+function panel(silencioso = false) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const barra = etapas => `<ol class="ciclo">${etapas.map(e => `<li class="${e.estado}" title="${esc(e.accion || '')}">${esc(e.nombre)}</li>`).join('')}</ol>`;
   const feats =!exists(SPECS) ? [] : fs.readdirSync(SPECS, { withFileTypes: true })
@@ -844,7 +845,7 @@ function panel() {
     + `</body></html>`;
   fs.mkdirSync(S, { recursive: true });
   fs.writeFileSync(`${S}/panel.html`, html);
-  say(1, `Panel listo: ${path.resolve(`${S}/panel.html`)}`);
+  if (!silencioso) say(1, `Panel listo: ${path.resolve(`${S}/panel.html`)}`);
 }
 
 function status(only) {   // Real hash results for the status and summary commands, which have no shell

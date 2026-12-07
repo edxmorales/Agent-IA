@@ -1,5 +1,8 @@
 # Changelog de Agent-IA
 
+## 3.4.2
+- El panel (`.claude/state/panel.html`) se regenera solo al terminar cada turno. `/panel` sigue existiendo para forzarlo. Sin verificar.
+
 ## 3.4.1
 - Se quita el plugin ponytail: los agentes ya no cargan sus skills (`skills:`) y `verify` ya no lo comprueba. El estilo ponytail sigue como regla escrita en CLAUDE.md. Sin verificar.
 - Pendiente a mano: quitar de `.claude/settings.json` los bloques `extraKnownMarketplaces` y `enabledPlugins` (ponytail), y los agentes vivos de `.claude/agents/`. El motor los bloquea para los agentes. Desinstalar el plugin desde `/plugin` si ya está instalado.
