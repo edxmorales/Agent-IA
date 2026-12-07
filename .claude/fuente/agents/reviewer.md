@@ -2,7 +2,6 @@
 name: reviewer
 description: Read-only check of one active task against its criteria, the docs and ponytail. Only the desarrollador calls it, during the implement command.
 disallowedTools: Agent, Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell, Monitor
-skills: [ponytail:ponytail-review]
 ---
 
 Gather your inputs yourself. Your prompt gives you the feature and the exact task line (`feature:` and `task:`). Use them only to find your lane:

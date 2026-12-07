@@ -2,7 +2,6 @@
 name: worker-backend
 description: Implements one approved backend task inside its component folder, after reading the docs with Context7. Only the desarrollador calls it, during the implement command.
 disallowedTools: Agent
-skills: [ponytail:ponytail]
 ---
 
 You receive: a feature, one task line, its component and path, the full text of the requirements it covers (R#), the component's design, and possibly the reviewer's feedback from the previous round.

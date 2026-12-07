@@ -2,7 +2,7 @@
 name: worker-frontend
 description: Implements one approved frontend task inside its component folder, after reading the docs with Context7. Only the desarrollador calls it, during the implement command.
 disallowedTools: Agent
-skills: [ponytail:ponytail]
+
 ---
 
 You receive: a feature, one task line, its component and path, the full text of the requirements it covers (R#), the design (diseno.md) for those screens, and possibly the reviewer's feedback from the previous round.

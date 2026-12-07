@@ -1,5 +1,9 @@
 # Changelog de Agent-IA
 
+## 3.4.1
+- Se quita el plugin ponytail: los agentes ya no cargan sus skills (`skills:`) y `verify` ya no lo comprueba. El estilo ponytail sigue como regla escrita en CLAUDE.md. Sin verificar.
+- Pendiente a mano: quitar de `.claude/settings.json` los bloques `extraKnownMarketplaces` y `enabledPlugins` (ponytail), y los agentes vivos de `.claude/agents/`. El motor los bloquea para los agentes. Desinstalar el plugin desde `/plugin` si ya está instalado.
+
 ## 3.4.0
 - Cada tarea declara su especialista con `Agente:` en tareas.md (worker-frontend, worker-backend o qa), en vez de heredarlo del componente. Cambian la plantilla, el desarrollador, CLAUDE.md y `/implementar`.
 - El motor lee `agente:` de la tarea (cabecera del archivo de la tarea) y lo valida en `taskNeedsAgent`. El dueño de cada tarea es su `agente`, no el del componente. Sin esa cabecera, la tarea no se abre.

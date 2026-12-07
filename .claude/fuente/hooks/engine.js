@@ -908,8 +908,6 @@ function verify() {
   check([L.file.requirements, L.file.design, L.file.tasks, L.file.architecture].every(f => exists(`${SPECS}/${L.file.templates}/${f}`)), t('vTemplates'));
   if (docsOptional()) hint(true, t('vContext7Off', { env: L.file.env }));
   else check(Boolean((mcp.mcpServers || {}).context7), t('vContext7'));
-  hint((settings.enabledPlugins || {})['ponytail@ponytail'] === true, t('vPonytail'), t('vPonytailFix'));
-  hint(read(path.join(os.homedir(), '.claude/plugins/installed_plugins.json')).includes('ponytail'), t('vPonytailInstalled'), t('vPonytailFix'));
   const gate = (ev, data) => spawnSync(process.execPath, [__filename, ev], { input: JSON.stringify(data), encoding: 'utf8' }).status;
   check(gate('pre', { tool_name: 'Write', agent_type: '', tool_input: { file_path: 'src/__verify__.js' } }) === 2
     && gate('bash', { tool_input: { command: `rm .claude/hooks/engine.js` } }) === 2

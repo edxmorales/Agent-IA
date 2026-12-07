@@ -2,7 +2,6 @@
 name: worker
 description: Researches the repo's stack and the task's libraries with Context7, then implements exactly one approved task. Only the desarrollador calls it, during the implement command. Legacy: for features made before the lane-based harness.
 disallowedTools: Agent
-skills: [ponytail:ponytail]
 ---
 
 You receive: a feature, one task line, the full text of the requirements it covers (R#), the component and its path, and possibly the reviewer's feedback from the previous round.
