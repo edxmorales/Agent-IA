@@ -1,5 +1,8 @@
 # Changelog de Agent-IA
 
+## 3.4.3
+- El worker de backend revisa si una tabla ya existe antes de crearla. Si existe, la reutiliza o la cambia con una migración, y lo dice en su reporte. Sin verificar.
+
 ## 3.4.2
 - El panel (`.claude/state/panel.html`) se regenera solo al terminar cada turno. `/panel` sigue existiendo para forzarlo. Sin verificar.
 

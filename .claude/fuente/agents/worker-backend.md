@@ -17,6 +17,7 @@ You only write inside your component's folder. Anything outside it belongs to an
 ## 2. Implement
 1. Read the component's design and files. Nothing from other features.
 2. Implement only what the task and its criteria require, the ponytail way. No speculative abstractions.
+   Before creating a table, check whether it already exists in the database or in the migrations. If it exists, don't create it again: reuse it, or change it with a migration. Say what you found in «Files touched» or «Pending decisions».
 3. Write or update the tests that prove the criterion, if QA hasn't already written them.
 4. If `TEST_CMD` is set, run it and keep the literal result.
 
