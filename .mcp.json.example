@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "datadog-aws-integration": {
+      "command": "python",
+      "args": [
+        "RUTA_A_datadog-aws-mcp/server.py"
+      ],
+      "env": {
+        "AWS_REGION": "us-east-1"
+      }
+    },
+    "bd-lectura": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@bytebase/dbhub",
+        "--transport",
+        "stdio",
+        "--readonly",
+        "--dsn",
+        "${AGENTIA_BD_LECTURA_DSN}"
+      ]
+    },
+    "bd-desarrollo": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@bytebase/dbhub",
+        "--transport",
+        "stdio",
+        "--dsn",
+        "${AGENTIA_BD_DESARROLLO_DSN}"
+      ]
+    }
+  }
+}

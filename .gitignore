@@ -1,0 +1,16 @@
+.env
+*.env.local
+.claude/settings.local.json
+.claude/bin/
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+specs/.feature-activa
+.claude/agent-ia/respaldo-*/
+.claude/db/.env
+.claude/state/
+.claude/state/
+claude-carpeta.zip
