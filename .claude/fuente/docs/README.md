@@ -11,6 +11,18 @@ Para ver el estado del proyecto:
 2. Abre ese archivo con doble clic, o arrástralo al navegador.
 3. Vuelve a escribir `/panel` cada vez que avances.
 
+Así se ve (ejemplo):
+
+```
+Proyecto:  [Configuración ✔] → [Arquitectura ✔]
+
+login
+  [Requisitos ✔] → [Diseño ✔] → [Tareas ✔] → [Aprobación ◉] → [Implementar ○] → [Cerrar ○]
+  Te toca: Pulsa «Aprobar»
+  Pendiente: falta aprobar, o cambió algo desde la última aprobación
+  Tareas: T1 hecha · T2 abierta · T3 espera a T2
+```
+
 Qué muestra:
 - **Proyecto:** Configuración (comando de pruebas) → Arquitectura (aprobada o no).
 - **Por feature:** las etapas con flechas: Requisitos → Diseño → Tareas → Aprobación → Implementar → Cerrar. Verde = hecha, azul = la que toca, gris = pendiente, punteada = no aplica.

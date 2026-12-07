@@ -1,5 +1,8 @@
 # Changelog de Agent-IA
 
+## 3.3.8
+- README interno y externo con gráficas: el flujo en colores (diagrama Mermaid) y un ejemplo de cómo se ve el panel con `/panel`.
+
 ## 3.3.7
 - README interno y externo con la misma lista de comandos que todavía son comando (incluye `/inicio`, `/implementar` y `/panel`).
 

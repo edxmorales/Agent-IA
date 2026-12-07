@@ -4,11 +4,22 @@ Agent-IA es un equipo de agentes para Claude Code. Lleva cada funcionalidad de t
 
 Sirve para cualquier proyecto o código fuente. No contiene datos de ningún cliente.
 
-## El flujo en una línea
+## El flujo
 
-**Requisitos → Diseño (solo si hay pantallas) → Tareas → Aprobación → Implementar → Confirmar pruebas manuales → Cerrar**
+```mermaid
+flowchart LR
+  R[Requisitos] --> D[Diseño*] --> T[Tareas] --> A[Aprobación] --> I[Implementar] --> C[Cerrar]
+  classDef hecho fill:#2a7a3b,color:#fff,stroke:#2a7a3b
+  classDef aqui fill:#2f6bd6,color:#fff,stroke:#2f6bd6
+  classDef pendiente fill:#e5e7eb,color:#333,stroke:#999
+  class R,D,T hecho
+  class A aqui
+  class I,C pendiente
+```
 
-Cada etapa se ve en el panel con una flecha. La que toca ahora está marcada, y debajo de la feature aparece la lista «Pendiente» con lo que falta.
+\* El diseño solo aplica si la feature tiene pantallas. Verde = hecho, azul = la etapa que toca ahora, gris = pendiente.
+
+Implementar incluye confirmar las pruebas manuales de cada tarea, con el botón **Confirmar**. Cerrar exige que todas las tareas estén confirmadas y que el despliegue esté verificado o marcado como «no aplica».
 
 ## Qué haces tú: los botones
 No escribes comandos para el día a día. Claude te pregunta en el chat con botones:
@@ -48,6 +59,29 @@ La cola sigue sola hasta el final de la feature. Solo se detiene si hay una duda
 
 ## El panel
 El panel muestra en qué etapa está el proyecto y qué falta para avanzar. Es de solo lectura: lo mira, no lo cambia.
+
+Así se ve (ejemplo con dos features):
+
+```
+Agent-IA · panel
+
+Proyecto:  [Configuración ✔] → [Arquitectura ✔]
+
+login
+  [Requisitos ✔] → [Diseño ✔] → [Tareas ✔] → [Aprobación ◉] → [Implementar ○] → [Cerrar ○]
+  Te toca: Pulsa «Aprobar»
+  Pendiente:
+    - Falta aprobar, o cambió algo desde la última aprobación
+  Tareas: T1 hecha · T2 abierta · T3 espera a T2
+
+pagos
+  [Requisitos ✔] → [Diseño –] → [Tareas ◉] → [Aprobación ○] → [Implementar ○] → [Cerrar ○]
+  Te toca: Pide partir la feature en tareas
+  Pendiente:
+    - Falta tareas.md
+
+✔ hecha   ◉ la que toca   ○ pendiente   – no aplica
+```
 
 **Cómo verlo**
 1. En Claude Code, escribe `/panel`. Genera el archivo `.claude/state/panel.html`.
