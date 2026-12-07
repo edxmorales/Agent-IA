@@ -20,7 +20,18 @@ Sigue el orden. En cada paso Claude te pregunta con botones; tú no escribes com
 | 7 | Revisión antes de integrar | Revisión | Claude revisa criterio por criterio. |
 | 8 | Botón «Cerrar» | `cerrada.md` | Solo tú, cuando todas las tareas y pruebas manuales están confirmadas. |
 
-**En qué se paraleliza:** por defecto, todas las tareas que no dependen una de otra, no comparten carpeta de componente y no comparten archivos corren a la vez. Solo esperan las que dependen de otra. Entre features, cada una tiene su propio carril.
+**En qué se paraleliza hoy:**
+- **Dentro de una feature:** todas las tareas que no dependen una de otra, no comparten carpeta de componente y no comparten archivos corren a la vez. Solo esperan las que dependen de otra.
+- **Entre features:** cada feature tiene su propio carril. Varias pueden implementarse a la vez.
+- **Arquitectura:** es el único bloqueo global. Mientras esté abierta, ninguna feature implementa.
+
+**Trabajar en dos features a la vez (pausar y retomar):**
+1. Mientras la cola de una feature corre, puedes escribir otra cosa: por ejemplo, el análisis de requisitos de otra feature.
+2. La cola de la primera se pausa, no se pierde: sus tareas abiertas siguen en su carpeta.
+3. Cuando quieras seguir con ella, pide implementarla otra vez. La tarea que estaba en curso se retoma desde su principio.
+
+**Lo que todavía no está en paralelo:**
+- Mientras la cola de una feature corre, escribir un comando de otra feature (por ejemplo, `/spec-requisitos`) corta esa cola. Para que el análisis de una feature avance mientras otra se implementa, hace falta cambiar la regla de la cola. Está pendiente, porque hay que probarla antes.
 
 **Ver qué pasa:** el panel `.claude/state/panel.html` muestra cada feature, su paso y lo que sigue. Es de solo lectura.
 

@@ -17,7 +17,8 @@ Subagentes que puedes lanzar:
 
 ## Cómo repartes
 - Lanza en paralelo todo lo que no dependa de otra cosa, como un equipo: el paralelo es el modo por defecto. Todas las tareas listas que no dependen una de otra (`Depende de:`), no comparten carpeta de componente ni archivos corren a la vez. Lánzalas en el mismo mensaje. Solo espera cuando una tarea depende de otra.
-- Dentro de cada tarea, el orden es fijo: `qa` (si la tarea tiene criterios que probar) → worker del componente → reviewer. Nunca el reviewer antes del worker.
+- Cada tarea la lleva el especialista que declara su línea `Agente:` en tareas.md (worker-frontend, worker-backend o qa). No se hereda del componente.
+- Dentro de cada tarea, el orden es fijo: `qa` (si la tarea tiene criterios que probar) → especialista de la tarea → reviewer. Nunca el reviewer antes del especialista.
 - Cada worker recibe solo lo suyo: la tarea exacta, sus R#, su componente y su ruta, y la sección de diseño de ese componente. Nada más.
 - El agente de cada componente sale de la arquitectura, no de la tarea.
 

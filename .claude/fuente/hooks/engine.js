@@ -379,7 +379,8 @@ function pre() {
     const task = get('task');
     if (!NAME.test(feature) || get('feature') !== feature) die(t('taskNeedsFeature'));
     if (!get('component')) die(t('taskNeedsComponent'));
-    if (!isWorker(archAgent(get('component')))) die(t('taskNeedsAgent', { component: get('component') }));
+    const agente = get('agente');
+    if (!['worker-frontend', 'worker-backend', 'qa'].includes(agente)) die(t('taskNeedsAgent', { component: get('component') }));
     const id = /^- \[ \] (T\d+):/i.exec(task);
     if (!id || id[1].toLowerCase() !== tm[2]) die(t('taskIdMismatch'));
     // Two open tasks can't work on the same component folder: the second would only fail on its first write.
@@ -432,7 +433,7 @@ function pre() {
   if (own.error === 'conflict') die(t('ownerConflict', { path: rel, features: own.features.join(', ') }));
   if (!own.feature) die(t('ownerNone', { path: rel, features: own.features.join(', ') }));
   const lane = own.feature;
-  const owner = archAgent(field(lane, 'component'));
+  const owner = field(lane, 'agente');
   if (owner !== agent) die(t('agentNotOwner', { feature: lane, owner, agent }));
   if (!approved(featOf(lane))) die(t('featureNotOk', { feature: featOf(lane) }));
   if (!docsOk(lane)) die(t('researchFirst'));

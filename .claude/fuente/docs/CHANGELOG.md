@@ -1,5 +1,19 @@
 # Changelog de Agent-IA
 
+## 3.4.0
+- Cada tarea declara su especialista con `Agente:` en tareas.md (worker-frontend, worker-backend o qa), en vez de heredarlo del componente. Cambian la plantilla, el desarrollador, CLAUDE.md y `/implementar`.
+- El motor lee `agente:` de la tarea (cabecera del archivo de la tarea) y lo valida en `taskNeedsAgent`. El dueño de cada tarea es su `agente`, no el del componente. Sin esa cabecera, la tarea no se abre.
+- Sin verificar: no hay pruebas ejecutadas de este cambio.
+
+## 3.3.11
+- `CLAUDE.md` de los agentes: ningún agente afirma que algo funciona sin comprobarlo con sus herramientas. Si no pudo probarlo, lo dice como «no verificado».
+
+## 3.3.10
+- FLUJO explica cómo trabajar en dos features a la vez: la cola de una se pausa sin perder sus tareas, y se retoma con `/implementar`.
+
+## 3.3.9
+- FLUJO explica qué corre en paralelo hoy (tareas dentro de una feature, features entre sí, y la arquitectura como único bloqueo global), y qué queda pendiente: que el análisis de una feature avance mientras otra se implementa.
+
 ## 3.3.8
 - README interno y externo con gráficas: el flujo en colores (diagrama Mermaid) y un ejemplo de cómo se ve el panel con `/panel`.
 

@@ -20,7 +20,7 @@ Cómo informas (breve, para ahorrar tokens): una línea por evento, sin repetir 
 
 1. If `.claude/specs/$ARGUMENTS/APROBADO.md` or `.claude/specs/ARQUITECTURA-APROBADA.md` is missing, tell the user to run `/aprobar $ARGUMENTS` or `/aprobar arquitectura`, and stop.
 2. Find the ready tasks: the `- [ ]` lines of `.claude/specs/$ARGUMENTS/tareas.md` whose `Depende de:` tasks are all `- [x]` (`-` means none). Keep up to two tasks running at once, as a queue, not in groups: start a ready task whenever a slot is free and its component folder and `Archivos:` don't overlap with the tasks still running. Never wait for a whole batch to finish. If no `- [ ]` lines are left and nothing is running, report that the feature is done and stop.
-3. For each task in the group, take its component path: the `Ruta:` of its `Componente` in `.claude/specs/arquitectura.md`. The owner is the `Agente:` that the architecture gives that component. If the component or its agent doesn't exist, ask the user. Never invent one.
+3. For each task in the group, take its component path: the `Ruta:` of its `Componente` in `.claude/specs/arquitectura.md`. The specialist is the `Agente:` written on the task's own line in `tareas.md` (worker-frontend, worker-backend or qa). It is not inherited from the component. If the component doesn't exist, or the task has no valid `Agente:`, ask the user. Never invent one.
 4. From `requisitos.md`, copy the full text of every R# each task covers.
 5. Start the loop of each task as soon as it's picked, so the running ones go side by side. Each task runs this loop, up to 3 review rounds:
    a. Write `.claude/state/$ARGUMENTS/<tN>/task` with exactly these lines. The harness rejects the write if a line doesn't match, if the feature isn't approved, if a dependency isn't `[x]`, if its component overlaps another open task, or if the architecture changed.
@@ -28,9 +28,10 @@ Cómo informas (breve, para ahorrar tokens): una línea por evento, sin repetir 
       feature: $ARGUMENTS
       task: <the task line, character for character>
       component: <Ruta of the component>
+      agente: <the task's Agente: value: worker-frontend, worker-backend or qa>
       ```
    b. If the task has a `qa` criterion, start **qa** first with the feature, the task line, the R# text and its component path. Wait for its report.
-   c. Start the **worker** that owns the component, as the architecture gives it (worker-frontend, worker-backend or qa), with this prompt, filled in and nothing else:
+   c. Start the specialist in the task's `agente:` line (worker-frontend, worker-backend or qa), with this prompt, filled in and nothing else:
       ```
       Feature: <feature>
       Objetivo: <la tarea, en una frase>
