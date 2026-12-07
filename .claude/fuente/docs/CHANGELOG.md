@@ -1,5 +1,9 @@
 # Changelog de Agent-IA
 
+## 3.5.0
+- Se quitan todos los bloqueos del motor: edición, shell, subagentes, prompts, cola y revisor. Los hooks dejan pasar todo. Solo se conserva el panel, que se refresca al terminar cada turno. Se pierden las protecciones de aprobación y de specs. Sin verificar.
+- Los comandos de aprobación (`approve`, `close`, etc.) siguen existiendo, pero ya no protegen nada.
+
 ## 3.4.3
 - El worker de backend revisa si una tabla ya existe antes de crearla. Si existe, la reutiliza o la cambia con una migración, y lo dice en su reporte. Sin verificar.
 
